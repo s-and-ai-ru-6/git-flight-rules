@@ -1,0 +1,3 @@
+PASS: quoted space paths and a leading-dash path restored from the index
+PASS: staged todo edit preserved; its unstaged edit discarded
+PASS: HEAD stayed on main at C; topic stayed at B; status is 'M  todo.txt'

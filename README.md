@@ -869,11 +869,25 @@ $ git checkout myFirstFile mySecondFile
 
 ### I want to discard only my unstaged local changes
 
-When you want to get rid of all of your unstaged local uncommitted changes
+To discard unstaged edits to tracked paths throughout the working tree, use:
 
 ```sh
-$ git checkout .
+$ git checkout -- .
 ```
+
+To discard changes from only selected paths, put `--` before the paths. Quote paths containing spaces so the shell passes each path as one argument:
+
+```sh
+$ git checkout -- "release notes.txt" "sample data/guide.txt"
+```
+
+The `--` ends Git's revision arguments and starts the path list. It also makes a path whose name could be mistaken for a revision unambiguous; it is required before path names beginning with `-`. For example:
+
+```sh
+$ git checkout -- "-draft.txt"
+```
+
+On success, these commands print nothing. The selected tracked files are restored from the index, so staged content remains staged; untracked files are not removed. Review `git status` first, because discarded unstaged edits cannot be recovered from Git.
 <a name="discard-all-untracked-files"></a>
 ### I want to discard all of my untracked files
 
