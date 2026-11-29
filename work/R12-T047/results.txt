@@ -1,0 +1,3 @@
+PASS: placeholder SHA1234 failed with a revision-resolution error (nonzero exit)
+PASS: reflog HEAD@{1} resolved dynamically to the prior C commit
+PASS: reset to the resolved ID restored C's tree; topic remained at B; worktree clean
