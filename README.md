@@ -343,6 +343,30 @@ If you need to change all of history, see the man page for `git filter-branch`.
 
 Note this will change the history and a force push is required.
 
+#### State Transition (`git commit --amend --reset-author --no-edit`)
+
+```text
+Before:
+  A <--- B <--- C  (HEAD -> main)
+         ^
+         |
+       topic
+  Index (staged): clean (matches C: notes.txt, todo.txt)
+  Working tree:   clean (matches C: notes.txt, todo.txt)
+
+After:
+  A <--- B <--- C' (HEAD -> main)   [old C becomes unreachable]
+         ^
+         |
+       topic
+  Index (staged): clean (unchanged, matches C')
+  Working tree:   clean (unchanged, matches C')
+```
+
+* **Refs & commit ancestry:** Commits are immutable, so `--amend` creates a new commit object `C'` with the updated author metadata while keeping parent `B` and the same tree object. `HEAD` (via `refs/heads/main`) advances from `C` to `C'`, while `refs/heads/topic` stays at `B`.
+* **Rebasing multiple commits (`rebase -r --root`):** Replays each commit from the root into new hashes `A' <- B' <- C'` and advances `main` to `C'`, while any un-rebased branch ref (such as `topic`) continues pointing to original commit `B`.
+* **Index & working tree:** Neither the staging area nor working-tree files are modified; `git status` remains clean.
+
 ### I want to remove a file from the previous commit
 
 In order to remove changes for a file from the previous commit, do the following:
