@@ -1340,6 +1340,15 @@ Use `git log` to find the commit where you want to split. Then do the following:
 
 If you had previously pushed the `original_branch` to remote, you will need to do a force push. For more information check [Stack Overflow](https://stackoverflow.com/questions/28983458/how-to-split-a-branch-in-two-with-git/28983843#28983843)
 
+You can create the second branch without checking it out by using `git branch`. Both sequences below assume a clean `original_branch` at the tip you want to preserve and a known split commit. The first sequence checks out the new branch temporarily; the second leaves you on the original branch throughout. After the reset, both leave `new_branch` at the old tip and `original_branch` at the split commit.
+
+| Workflow | Commands | Observable state before resetting `original_branch` |
+| --- | --- | --- |
+| Checkout-based (above) | `git checkout -b new_branch`, then `git checkout original_branch` | `HEAD` briefly points to `new_branch`, then returns to `original_branch`. |
+| Create ref in place | `git branch new_branch`, then `git reset --hard <split-commit>` | `HEAD` remains on `original_branch`; `new_branch` points to the prior tip. |
+
+For example, if `main` is at commit C and the split point is B, `git branch new_branch` records C without switching branches; `git reset --hard B` then moves `main` to B. Check `git status` first: `reset --hard` also replaces the index and working tree with the split commit.
+
 ## Rebasing and Merging
 
 <a name="undo-rebase"></a>
