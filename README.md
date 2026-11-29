@@ -1717,6 +1717,17 @@ While using wildcards, it's useful to inform `--name-status` to see the list of 
 $ git log --name-status -- **/*.js
 ```
 
+#### Recovering a file from a located commit
+
+* **Recovery point:** Identify the target commit hash (`<commit>`) containing the desired file version from `git log -- <path to file>` (or `git log --follow -- <path to file>` across renames).
+* **Recovery commands:**
+  ```sh
+  # Restore only the target file into both the index and working tree without moving HEAD
+  $ git restore --source=<commit> --staged --worktree -- <path to file>
+  ```
+* **Verification:** Run `git status --short` and `git diff <commit> -- <path to file>` (expected output: empty) to confirm the file matches `<commit>` while other files and branch refs remain unchanged.
+* **Limitations (what cannot be recovered):** File-level restoration recovers only the tracked blob at `<path to file>` from `<commit>`; it cannot recover untracked files, other files from that commit, commit messages/metadata, or objects already pruned by garbage collection.
+
 <a name="view-commit-history-for-specific-function"></a>
 ### I want to view the commit history for a specific function
 
