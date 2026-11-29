@@ -1,0 +1,3 @@
+PASS: both equivalent fixtures end with main at B and new_branch at C
+PASS: topic remains at B; index and worktree are clean at the split point
+PASS: observable intermediate difference: checkout workflow switches HEAD to new_branch; git branch keeps HEAD on main
