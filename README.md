@@ -491,7 +491,21 @@ You'll see a list of your past commits, and a commit for the reset. Choose the S
 (main)$ git reset --hard SHA1234
 ```
 
-And you should be good to go.
+If the example command fails with an unknown or ambiguous revision, `SHA1234` was only a placeholder: it is not a commit ID you can use literally. First confirm the desired commit appears in `git reflog`, then copy its full object ID and substitute it for the placeholder:
+
+```sh
+(main)$ git reflog
+(main)$ git reset --hard <commit-id-from-reflog>
+```
+
+For example, immediately after resetting `main` from C back to B, the previous `HEAD` entry still identifies C. Resolve that entry and use its actual ID:
+
+```sh
+(main)$ git rev-parse 'HEAD@{1}'
+(main)$ git reset --hard <resolved-commit-id>
+```
+
+A reflog can recover commits or stashed work while the entry remains available; it cannot restore uncommitted edits discarded by the hard reset. Reflog entries expire, so recover promptly.
 
 <a name="undo-a-commit-merge"></a>
 ### I accidentally committed and pushed a merge
