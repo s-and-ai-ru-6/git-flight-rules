@@ -2041,6 +2041,14 @@ $ git config --global credential.helper gnome-keyring
 
 More credential helpers can likely be found for different distributions and operating systems.
 
+To verify the in-memory helper in an isolated repository without changing your global Git configuration, run the integration check from the project root:
+
+```sh
+$ python3 work/R12-T048/check.py
+```
+
+The check configures a temporary local credential helper, approves a dummy credential, reads it back, then erases it. It uses a temporary socket and repository; no real credentials or global settings are involved.
+
 ### I want to make Git ignore permissions and filemode changes
 
 ```sh

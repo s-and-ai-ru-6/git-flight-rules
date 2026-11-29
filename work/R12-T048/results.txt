@@ -1,0 +1,3 @@
+PASS: local cache helper returned the approved dummy username and password
+PASS: credential.reject removed the entry; omitting helper config or credential.approve failed
+PASS: main at C, topic at B, clean worktree; global credential.helper remained unset
