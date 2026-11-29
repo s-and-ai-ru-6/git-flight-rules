@@ -1,0 +1,3 @@
+PASS: command ran at repository root, on main, with reachable function commits and a clean index/worktree
+PASS: topic points to B; fixture has A/B/C with expected notes and todo state
+PASS: git log -L :greet:example.py shows both committed versions of greet

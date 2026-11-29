@@ -1728,6 +1728,21 @@ $ git log -L :FunctionName:FilePath
 
 Note that you can combine this with further `git log` options, like [revision ranges](https://git-scm.com/docs/gitrevisions) and [commit limits](https://git-scm.com/docs/git-log/#_commit_limiting).
 
+Before running `-L`, make sure you are inside the repository that contains the function's history, on a branch where those commits are reachable, and that the function name and file path are correct. The file must use syntax Git can recognize for function boundaries; common language support is built in. A clean index and working tree make it easier to distinguish committed history from local edits. No special Git configuration is required for a supported language.
+
+Minimal setup and check for a Python function:
+
+```sh
+$ git init -b main
+$ printf 'def greet():\n    return "hello"\n' > example.py
+$ git add example.py && git commit -m 'Add greet'
+$ printf 'def greet():\n    return "hello, world"\n' > example.py
+$ git add example.py && git commit -m 'Update greet'
+$ git log -L :greet:example.py
+```
+
+From the project root, run the isolated prerequisite and history check with `python3 work/R12-T049/check.py`. It verifies the repository root, active branch, clean index and worktree, and that `greet` has history in the specified file.
+
 ### Find a tag where a commit is referenced
 
 To find all tags containing a specific commit:
