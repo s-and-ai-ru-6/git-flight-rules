@@ -1366,6 +1366,21 @@ Unfortunately, you have to force push, if you want those changes to be reflected
 For more, see [this SO thread](https://stackoverflow.com/questions/11058312/how-can-i-use-git-rebase-without-requiring-a-forced-push).
 
 <a name="interactive-rebase"></a>
+#### Recovery point and limitations
+
+- **Recovery point:** Before resolving or pushing, inspect `git reflog show my-branch` (or `git rev-parse my-branch@{1}` and `origin/my-branch`) to locate the pre-rebase commit hash.
+- **Recovery commands:**
+  ```sh
+  # Merge the untouched remote tip into your rebased branch so you can push without --force
+  (my-branch)$git merge origin/my-branch
+  (my-branch)$ git push origin my-branch
+
+  # Or restore the exact pre-rebase commit and tree locally using the reflog entry
+  (my-branch)$ git reset --hard my-branch@{1}
+  ```
+- **Verification:** Confirm `git rev-parse HEAD^{tree}` matches the saved pre-rebase tree hash and `git status --short` is clean.
+- **What cannot be recovered by this method:** Uncommitted working-tree edits or untracked files discarded before the rebase, and reflog entries that have already expired and been garbage-collected (`git gc`).
+
 ### I need to combine commits
 
 Let's suppose you are working in a branch that is/will become a pull-request against `main`. In the simplest case when all you want to do is to combine *all* commits into a single one and you don't care about commit timestamps, you can reset and recommit. Make sure the main branch is up to date and all your changes committed, then:
