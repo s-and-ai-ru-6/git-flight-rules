@@ -1,0 +1,51 @@
+{
+  "task": "R12-T032",
+  "tool_versions": {
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "inputs": {
+    "author": "Course Student <student@example.invalid>",
+    "commits": {
+      "A": "f19d1294638b0bddd23853e9e76d56b1234c7447",
+      "B": "90c45b301df748b21836e9b8fbcf010cc208c7c3",
+      "C": "76b116555b838336fc2fc0b89a92c56feabdd2eb"
+    },
+    "branches": {
+      "main": "76b116555b838336fc2fc0b89a92c56feabdd2eb",
+      "topic": "90c45b301df748b21836e9b8fbcf010cc208c7c3"
+    },
+    "pre_stash_status": [
+      "M notes.txt",
+      "M  todo.txt"
+    ],
+    "command": "git stash push -m \"WIP: notes and todo updates\""
+  },
+  "expected_vs_actual": {
+    "HEAD_unchanged_at_C": {
+      "expected": "76b116555b838336fc2fc0b89a92c56feabdd2eb",
+      "actual": "76b116555b838336fc2fc0b89a92c56feabdd2eb",
+      "pass": true
+    },
+    "topic_unchanged_at_B": {
+      "expected": "90c45b301df748b21836e9b8fbcf010cc208c7c3",
+      "actual": "90c45b301df748b21836e9b8fbcf010cc208c7c3",
+      "pass": true
+    },
+    "refs_stash_created": {
+      "expected_parent": "76b116555b838336fc2fc0b89a92c56feabdd2eb",
+      "actual_stash": "fd792d93af80aecce4fab8e1ea94ee745029ad72",
+      "actual_parent": "76b116555b838336fc2fc0b89a92c56feabdd2eb",
+      "pass": true
+    },
+    "working_tree_and_index_clean": {
+      "expected": "",
+      "actual": "",
+      "pass": true
+    },
+    "stash_list_entry": {
+      "expected_substring": "WIP: notes and todo updates",
+      "actual": "stash@{0}: On main: WIP: notes and todo updates",
+      "pass": true
+    }
+  }
+}

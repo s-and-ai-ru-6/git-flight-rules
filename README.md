@@ -1632,6 +1632,20 @@ or
 
 ```sh
 $ git stash push -m <message>
+Before:
+  A --- B (topic) --- C (HEAD -> main)
+                       ├── Index (staged):      todo.txt ("one\nwip-staged\n")
+                       └── Working tree:        notes.txt ("alpha\nbeta\nwip-unstaged\n")
+
+After `git stash push -m "WIP: notes and todo updates"`:
+  A --- B (topic) --- C (HEAD -> main)
+                      │                       │  └── I (index commit)
+                      │     /
+                      └── S (refs/stash -> "On main: WIP: notes and todo updates")
+
+  Refs:         HEAD -> main -> C (unchanged); topic -> B (unchanged); refs/stash -> S
+  Index:        clean (matches C: notes.txt="alpha\nbeta\n", todo.txt="one\n")
+  Working tree: clean (matches C; verified by `git status --short` returning empty)
 ```
 
 <a name="stash-apply-specific"></a>
