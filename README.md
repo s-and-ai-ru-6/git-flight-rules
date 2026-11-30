@@ -575,6 +575,20 @@ With bfg, the files that exist on your latest commit will not be affected. For e
 
 Note, if you renamed a file as part of a commit, e.g. if it started as `LargeFileFirstName.mp4` and a commit changed it to `LargeFileSecondName.mp4`, running `java -jar ~/Downloads/bfg.jar --delete-files LargeFileSecondName.mp4` will not remove it from git history. Either run the `--delete-files` command with both filenames, or with a matching pattern.
 
+#### Branch and remote behavior when current branch is `topic`
+
+The `(main)$` prompt above assumes you are on the default branch (`main`). If your current checked-out branch is `topic` while `main` is the default branch, running `git rm` and `git commit` advances **only `HEAD` (`refs/heads/topic`)**; `refs/heads/main` and remote refs (such as `refs/remotes/origin/main` or `refs/remotes/origin/topic`) remain unchanged until you push explicitly:
+
+```bash
+# On branch topic (default branch is main):
+(topic)$ git rm path/to/filetoremove
+(topic)$ git commit -m "Commit removing filetoremove"
+# Advances refs/heads/topic only; refs/heads/main and origin/* are untouched.
+(topic)$ git push origin refs/heads/topic:refs/heads/topic
+```
+
+Note also that `bfg` protects your current `HEAD` commit by default (`--no-blob-protection` is required if you want `bfg` to strip blobs still referenced by `HEAD`), and rewriting history updates local refs without modifying remote refs until pushed.
+
 #### Built-in Technique: Use git-filter-branch
 
 `git-filter-branch` is more cumbersome and has less features, but you may use it if you cannot install or run `bfg`.
