@@ -421,6 +421,29 @@ $ git rebase --continue
 
 Now your rebase is complete, with the changes from b on a. If you wanted to move the changes from b to c, you would have to do two rebases since c comes before b: one to get the changes out of b, then another to edit c and add the stashed changes.
 
+#### Handling paths with spaces and `--` disambiguation
+
+When moving changes for a file inside a directory or filename containing spaces (such as `sample data/release notes.txt`), quote the path and pass `--` after the revision in `git reset` so Git treats the argument strictly as a pathspec rather than a revision or option:
+
+```sh
+# Without quotes, the shell splits the path into three separate pathspecs
+# ('sample', 'data/release', 'notes.txt') and leaves "sample data/release notes.txt" untouched:
+$ git reset HEAD~1 sample data/release notes.txt
+
+# Quote the path and use -- to separate the revision from the pathspec:
+$ git reset HEAD~1 -- "sample data/release notes.txt"
+$ git stash
+$ git rebase --continue
+
+# On the target commit, pop the stash and quote the path again when staging:
+$ git stash pop
+$ git add -- "sample data/release notes.txt"
+$ git commit --amend --no-edit
+$ git rebase --continue
+```
+
+Using `--` also prevents errors if a file or directory name matches a branch, tag, or revision expression (for example, a file literally named `HEAD~1`).
+
 <a name="delete-pushed-commit"></a>
 ### I want to delete or remove my last commit
 
