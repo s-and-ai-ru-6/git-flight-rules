@@ -1,0 +1,36 @@
+{
+  "commits": {
+    "A": "1531c4d9eac71a3b1e25d29520535a54859e3187",
+    "B": "f24cb87ab299795c33ee429fff07947f03cd46c9",
+    "C": "462ed672a3b812fc48d2836a1052a8512d939648"
+  },
+  "expected": {
+    "head": "462ed672a3b812fc48d2836a1052a8512d939648",
+    "branch": "main",
+    "topic": "f24cb87ab299795c33ee429fff07947f03cd46c9",
+    "local_tag_deleted": true,
+    "remote_tag_deleted": true,
+    "commit_b_exists": true,
+    "clean_worktree": true
+  },
+  "actual": {
+    "head": "462ed672a3b812fc48d2836a1052a8512d939648",
+    "branch": "main",
+    "topic": "f24cb87ab299795c33ee429fff07947f03cd46c9",
+    "local_tag_deleted": true,
+    "remote_tag_deleted": true,
+    "commit_b_exists": true,
+    "clean_worktree": true
+  },
+  "checks": {
+    "head": true,
+    "branch": true,
+    "topic": true,
+    "local_tag_deleted": true,
+    "remote_tag_deleted": true,
+    "commit_b_exists": true,
+    "clean_worktree": true
+  },
+  "git_version": "git version 2.54.0 (Apple Git-157)",
+  "python_version": "3.15.2"
+}

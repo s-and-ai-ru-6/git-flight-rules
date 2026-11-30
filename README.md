@@ -1792,6 +1792,53 @@ $ git tag -d <tag_name>
 $ git push <remote> :refs/tags/<tag_name>
 ```
 
+**Worked Exercise: Predict and Verify Tag Deletion**
+
+**Scenario Setup:**
+In a repository with remote `origin`, tag `v1.0` points to commit `B`, branch `topic` points to commit `B`, and branch `main` is at commit `C`. The tag exists locally and on remote `origin`:
+
+```text
+Local Refs:
+  HEAD -> C (main)
+  topic -> B
+  refs/tags/v1.0 -> B
+
+Remote Refs (origin):
+  refs/heads/main -> C
+  refs/heads/topic -> B
+  refs/tags/v1.0 -> B
+```
+
+**Exercise:**
+Predict the Git state after running:
+
+```sh
+$ git tag -d v1.0
+$ git push origin :refs/tags/v1.0
+```
+
+**Prediction & Result Explanation:**
+- **Local ref removal:** `git tag -d v1.0` deletes the reference pointer `refs/tags/v1.0`. The referenced commit `B` is not deleted because it remains reachable via branch `topic` and the ancestry of `main`.
+- **Remote ref removal:** `git push origin :refs/tags/v1.0` (or `git push origin --delete v1.0`) pushes a delete instruction to `origin`, deleting `refs/tags/v1.0` on the remote while keeping remote branches and commit history intact.
+- **HEAD, Index, and Working Tree:** Remain completely unaffected (`HEAD` stays on `main` at commit `C`, and index/worktree remain clean).
+
+**Verification:**
+
+```sh
+# Verify local tag reference is removed:
+$ git rev-parse --verify refs/tags/v1.0
+fatal: Needed a single revision
+
+# Verify remote tag reference is removed:
+$ git ls-remote --tags origin v1.0
+# (returns empty)
+
+# Verify commit B remains intact in object store:
+$ git cat-file -t <commit_b_sha>
+commit
+```
+
+
 <a name="recover-tag"></a>
 ### Recover a deleted tag
 
