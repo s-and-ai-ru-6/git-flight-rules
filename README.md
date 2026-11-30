@@ -779,6 +779,51 @@ To save this as a permanent config, it may help to include a prompt:
 ```sh
 $ git config --global alias.af '!{ git diff --name-only; git ls-files --others --exclude-standard; } | sort -u | fzf -m --prompt "Which files would you like to aad? Use tab to select files." | xargs git add'
 ```
+When you select `a` at the `git add -p` prompt, Git stages all changes in the selected file.
+
+This changes the **index (staging area)**, but does not create a commit or change the current branch.
+
+**Before staging:**
+
+```text
+HEAD -> C (main)
+topic -> B
+
+Index: No new changes staged
+
+Working tree:
+  notes.txt (modified)
+  todo.txt (modified)
+```
+
+**After selecting `a` for both files:**
+
+```text
+HEAD -> C (main)       (unchanged)
+topic -> B             (unchanged)
+
+Index:
+  notes.txt (staged)
+  todo.txt (staged)
+
+Working tree: clean
+```
+The Git state after staging is:
+
+
+- **HEAD:** Unchanged; still points to the current commit.
+- **Branch reference:** Unchanged; still points to the same commit.
+- **Index:** Updated with the selected file's changes.
+- **Working tree:** Unchanged; your local file remains as it was.
+
+You can verify the staged changes using:
+
+```sh
+$ git status
+$ git diff --cached
+```
+
+Staging prepares changes for a future commit. It does not change commit history or move the branch reference.
 
 ## Discarding changes
 

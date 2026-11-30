@@ -1,0 +1,36 @@
+{
+  "commits": {
+    "A": "e5219bb89cecb0523a11f2cd4ea268bbc933a2a7",
+    "B": "685a19dc06b0971e3eae96da3312a6cbaa9a6353",
+    "C": "980ec60fee856792334c64645435972e8071adc4"
+  },
+  "expected": {
+    "head": "980ec60fee856792334c64645435972e8071adc4",
+    "branch": "main",
+    "topic": "685a19dc06b0971e3eae96da3312a6cbaa9a6353",
+    "staged": [
+      "notes.txt",
+      "todo.txt"
+    ],
+    "unstaged": []
+  },
+  "actual": {
+    "head": "980ec60fee856792334c64645435972e8071adc4",
+    "branch": "main",
+    "topic": "685a19dc06b0971e3eae96da3312a6cbaa9a6353",
+    "staged": [
+      "notes.txt",
+      "todo.txt"
+    ],
+    "unstaged": []
+  },
+  "checks": {
+    "head": true,
+    "branch": true,
+    "topic": true,
+    "staged": true,
+    "unstaged": true
+  },
+  "git_version": "git version 2.54.0 (Apple Git-157)",
+  "python_version": "3.15.2"
+}
