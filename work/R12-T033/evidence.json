@@ -1,0 +1,34 @@
+{
+  "task": "R12-T033",
+  "tool_versions": {
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "inputs": {
+    "author": "Course Student <student@example.invalid>",
+    "commits": {
+      "A": "1cb761f221b51ed9143a80de7543f7ee911bbed6",
+      "B": "d084ed1a58d5feb6350c54b02aabaf3231eaa170",
+      "C": "e1a2afac4490726ac639d0fc6f7ab1335ddbc8e0",
+      "D_pre_rebase": "728a837def8fbda0b9bbcba4a93de2c60400162d"
+    },
+    "rebased_commit": "6be940570b5e03acb8ea8d1da3091ee3c6408d37",
+    "recovery_point": "728a837def8fbda0b9bbcba4a93de2c60400162d"
+  },
+  "expected_vs_actual": {
+    "reflog_recovery_point_matches_D": {
+      "expected": "728a837def8fbda0b9bbcba4a93de2c60400162d",
+      "actual": "728a837def8fbda0b9bbcba4a93de2c60400162d",
+      "pass": true
+    },
+    "recovered_tree_matches_pre_rebase": {
+      "expected": "496609126484dda03d890318724ea21d1cd1f04e",
+      "actual": "496609126484dda03d890318724ea21d1cd1f04e",
+      "pass": true
+    },
+    "non_force_push_updates_remote": {
+      "expected": "82cd62245dea6142958a03ec3b25c907a9920f9d",
+      "actual": "82cd62245dea6142958a03ec3b25c907a9920f9d",
+      "pass": true
+    }
+  }
+}
