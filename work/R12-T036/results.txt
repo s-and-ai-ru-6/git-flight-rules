@@ -1,0 +1,3 @@
+PASS: both workflows start from equivalent fixtures (commits A, B, C; topic at B)
+PASS: fork push preserves commit SHA (refs/remotes/fork/topic == d1), while format-patch/am produces new SHA with identical tree
+PASS: author metadata preserved across both workflows; committer updated by git am; status and refs verified

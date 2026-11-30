@@ -196,6 +196,26 @@ Git is distributed, so Git itself is happy to move commits between repositories 
 
 First, a bit about forking. A fork is a copy of a repository. It is not a git operation, but is a common action on GitHub, Bitbucket, GitLab — or anywhere people host Git repositories. You can fork a repository through the hosted UI.
 
+#### Comparison: Hosted Fork-and-Push vs. Decentralized Patches
+
+You can propose changes using either a hosted remote fork (the GitHub pull request workflow) or offline decentralized patch files (`git format-patch` and `git am`):
+
+| Workflow | Preconditions | Commands | Resulting commit / index / worktree state |
+| --- | --- | --- | --- |
+| **Hosted Fork & PR** | Hosted fork repository exists with push access | `git push origin topic` | Ref `refs/remotes/origin/topic` is updated; exact commit SHA is preserved; index and working tree are clean. |
+| **Patch file (`format-patch` + `am`)** | Contributor can export patches; maintainer can import them (no fork required) | Contributor: `git format-patch -1 HEAD -o patches/`<br>Maintainer: `git am patches/*.patch` | No remote fork ref is needed; produces identical tree object and preserves author metadata, but generates a new commit SHA with the maintainer as committer; index and working tree are clean. |
+
+Reproducible example using `git format-patch` and `git am`:
+
+```sh
+# Contributor creates a patch from the latest commit on topic:
+$ git format-patch -1 HEAD -o /tmp/patches
+
+# Maintainer applies the patch on their local review branch:
+$ git checkout -b review-topic main
+$ git am /tmp/patches/0001-contributor-commit.patch
+```
+
 #### Suggesting code via pull requests
 
 After you've forked a repository, you normally need to clone the repository to your machine. You can do some small edits on GitHub, for instance, without cloning, but this isn't a github-flight-rules list, so let's go with how to do this locally.
