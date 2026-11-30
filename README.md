@@ -1869,6 +1869,27 @@ $ git push origin refs/tags/<tag-name>
 (main)$ git rm --cached log.txt
 ```
 
+#### Troubleshooting: Conflicting staged changes or local modifications
+
+If `log.txt` has changes staged in the index that differ from both `HEAD` and the current working tree, Git refuses to untrack it to prevent accidental loss of the staged content:
+
+```sh
+# Triggering state: file has staged edits and further unstaged modifications
+(main)$ git rm --cached log.txt
+# error: the following file has staged content different from both the
+# file and the HEAD:
+#     log.txt
+# (use -f to force removal)
+```
+
+**Correction**: Pass `-f` (or `--force`) to confirm that you want to unstage and stop tracking the file while preserving the current working-tree copy on disk:
+
+```sh
+(main)$ git rm --cached -f log.txt
+```
+
+After forcing removal, `log.txt` remains on disk as an untracked file (`?? log.txt`) and is staged as deleted (`D log.txt`).
+
 ### I want to revert a file to a specific revision
 
 Assuming the hash of the commit you want is c5f567:

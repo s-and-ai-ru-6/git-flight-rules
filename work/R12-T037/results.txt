@@ -1,0 +1,3 @@
+PASS: git rm --cached failed with nonzero exit code when file had conflicting staged/worktree content
+PASS: smallest correction (-f) succeeded and untracked file was preserved on disk
+PASS: verified repository state: log.txt removed from index, main at C, topic at B
