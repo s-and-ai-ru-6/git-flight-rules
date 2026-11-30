@@ -1,0 +1,3 @@
+PASS: unstaged edits moved from topic to main using stash, checkout, and stash pop
+PASS: intended ref (refs/heads/main) advanced after commit; refs/heads/topic and remote refs stayed fixed
+PASS: operation executed in temporary repository with no public remote or personal branch

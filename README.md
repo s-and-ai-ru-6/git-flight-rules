@@ -967,6 +967,21 @@ $ git checkout my-branch
 $ git stash pop
 ```
 
+#### Branch and remote behavior when current branch is `topic`
+
+When you have unstaged edits on `topic` and want to move them to an existing branch such as `main`:
+
+```sh
+# On branch topic with unstaged changes:
+(topic)$ git stash
+(topic)$ git checkout main
+(main)$ git stash pop
+```
+
+- **Local refs**: `git checkout main` updates `HEAD` to point to `refs/heads/main`. `refs/heads/topic` remains fixed at its existing commit (e.g., commit B). Neither `git stash` nor `git checkout` creates or moves any commit ref.
+- **Affected branch**: Once you commit the restored changes (`git commit -m "..."`), only `refs/heads/main` advances to a new commit. The starting branch `refs/heads/topic` remains unaffected.
+- **Remote refs**: Remote tracking references such as `refs/remotes/origin/main` and `refs/remotes/origin/topic` remain unchanged until an explicit push.
+
 <a name="commit-wrong-branch"></a>
 ### I committed to main instead of a new branch
 
