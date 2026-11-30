@@ -1,0 +1,32 @@
+{
+  "task": "R12-T030",
+  "tool_versions": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python3": "Python 3.14.7"
+  },
+  "inputs": {
+    "commits": {
+      "A": "1ba836a397e8d1c4e0591abd1dd9560641439a44",
+      "B": "7293a9333f927edc8bc31709a8388800f4f67f42",
+      "C": "e5fadba106de737f96b88cb7d2335d5c79bc42e7"
+    },
+    "index_notes_blob": "fbbee861521bd5355538b096fa3998541cd33909"
+  },
+  "expected_vs_actual": {
+    "restored_notes_blob_matches_index": {
+      "expected": "fbbee861521bd5355538b096fa3998541cd33909",
+      "actual": "fbbee861521bd5355538b096fa3998541cd33909",
+      "pass": true
+    },
+    "todo_remains_modified": {
+      "expected": "M todo.txt",
+      "actual": "M todo.txt",
+      "pass": true
+    },
+    "head_unchanged": {
+      "expected": "e5fadba106de737f96b88cb7d2335d5c79bc42e7",
+      "actual": "e5fadba106de737f96b88cb7d2335d5c79bc42e7",
+      "pass": true
+    }
+  }
+}
