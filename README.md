@@ -958,6 +958,21 @@ One way of resetting branch `my-branch` to match `origin/my-branch` (to have the
 $ git checkout -b my-branch
 ```
 
+#### Prediction-and-verification exercise
+
+Suppose branch `main` is at commit `C` (with `notes.txt` containing `alpha\nbeta\n` and `todo.txt` containing `one\n`), branch `topic` points to commit `B`, and you have an unstaged edit appending `two\n` to `todo.txt` in your working tree.
+
+**Predict the resulting ref, index, and worktree state** before running:
+
+```sh
+$ git checkout -b my-branch
+```
+
+**Verification and explanation:**
+- **Refs (`HEAD`, `refs/heads/my-branch`, `refs/heads/main`, `refs/heads/topic`):** `HEAD` updates to `refs/heads/my-branch`, and `refs/heads/my-branch` is created pointing to the exact same commit object (`C`) as `refs/heads/main`. Both `refs/heads/main` (`C`) and `refs/heads/topic` (`B`) remain unchanged.
+- **Index (staging area):** Remains clean and matches commit `C` (`todo.txt` in the index still contains `one\n`; nothing is staged).
+- **Worktree:** Carries your unstaged edit forward untouched (`todo.txt` in the working tree still contains `one\ntwo\n`), ready to be staged and committed on `my-branch` without affecting `main`.
+
 <a name="move-unstaged-edits-to-old-branch"></a>
 ### I want to move my unstaged edits to a different, existing branch
 
