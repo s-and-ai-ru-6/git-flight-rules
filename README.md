@@ -1593,6 +1593,14 @@ If at any time you want to stop the entire rebase and go back to the original st
 <a name="stashing"></a>
 ## Stash
 
+#### Automated verification
+
+Run the isolated check for this guide:
+
+```sh
+python3 work/R12-T028/check.py
+```
+
 ### Stash all edits
 
 To stash all the edits in your working directory
