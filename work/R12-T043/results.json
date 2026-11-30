@@ -1,0 +1,41 @@
+{
+  "commits": {
+    "A": "50f5915239b11831d8ee7d0b4f359b87f721eb5e",
+    "B": "e5241bfdaa88994978ea71e55f50af6b8fae1325",
+    "C": "ab326d827798ee0cb65740c1f7f0d4eabd3251df"
+  },
+  "original_tag_hash": "6d5b50b214566428fbbe99d881501a87d075f298",
+  "recovered_unreachable_hash": "6d5b50b214566428fbbe99d881501a87d075f298",
+  "expected": {
+    "head": "ab326d827798ee0cb65740c1f7f0d4eabd3251df",
+    "branch": "main",
+    "topic": "e5241bfdaa88994978ea71e55f50af6b8fae1325",
+    "recovered_tag_hash": "6d5b50b214566428fbbe99d881501a87d075f298",
+    "recovered_commit": "e5241bfdaa88994978ea71e55f50af6b8fae1325",
+    "recovered_tree": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b",
+    "notes_content_at_tag": "alpha\nbeta\n",
+    "clean_worktree": true
+  },
+  "actual": {
+    "head": "ab326d827798ee0cb65740c1f7f0d4eabd3251df",
+    "branch": "main",
+    "topic": "e5241bfdaa88994978ea71e55f50af6b8fae1325",
+    "recovered_tag_hash": "6d5b50b214566428fbbe99d881501a87d075f298",
+    "recovered_commit": "e5241bfdaa88994978ea71e55f50af6b8fae1325",
+    "recovered_tree": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b",
+    "notes_content_at_tag": "alpha\nbeta\n",
+    "clean_worktree": true
+  },
+  "checks": {
+    "head": true,
+    "branch": true,
+    "topic": true,
+    "recovered_tag_hash": true,
+    "recovered_commit": true,
+    "recovered_tree": true,
+    "notes_content_at_tag": true,
+    "clean_worktree": true
+  },
+  "git_version": "git version 2.54.0 (Apple Git-157)",
+  "python_version": "3.15.2"
+}

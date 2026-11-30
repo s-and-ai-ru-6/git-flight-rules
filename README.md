@@ -1809,6 +1809,54 @@ $ git update-ref refs/tags/<tag_name> <hash>
 
 Your tag should now have been restored.
 
+**Worked Recovery Exercise: Reversible Mistake & Verification**
+
+1. **The Mistake (Accidental Deletion):**
+   Suppose you created an annotated tag `v1.0` pointing to commit `B`:
+   ```sh
+   $ git tag -a v1.0 -m "Release 1.0"
+   ```
+   If it is accidentally deleted:
+   ```sh
+   $ git tag -d v1.0
+   Deleted tag 'v1.0' (was 7a2b3c4)
+   ```
+   The ref `refs/tags/v1.0` is removed, but the annotated tag object remains dangling in the object database.
+
+2. **Locating the Recovery Point:**
+   Run `git fsck --unreachable` to locate the dangling tag object:
+   ```sh
+   $ git fsck --unreachable | grep tag
+   unreachable tag 7a2b3c4d5e6f...
+   ```
+   Inspect its details to verify it is the intended tag:
+   ```sh
+   $ git cat-file -p 7a2b3c4d5e6f...
+   object b12bf284...
+   type commit
+   tag v1.0
+   tagger Course Student <student@example.invalid>
+   Release 1.0
+   ```
+
+3. **Restoring the Tag Ref:**
+   Recreate the tag reference pointing directly to the tag object:
+   ```sh
+   $ git update-ref refs/tags/v1.0 7a2b3c4d5e6f...
+   ```
+
+4. **Verifying Recovery:**
+   - Confirm tag ref is restored: `git rev-parse refs/tags/v1.0`
+   - Confirm associated commit: `git rev-parse refs/tags/v1.0^{commit}`
+   - Confirm file tree matches commit B: `git rev-parse refs/tags/v1.0^{tree}`
+   - Confirm file content: `git show refs/tags/v1.0:notes.txt`
+
+**What Cannot Be Recovered by This Method:**
+- **Lightweight tags:** Lightweight tags are purely ref pointers and do not create independent `tag` objects in `.git/objects`. If a lightweight tag is deleted and the commit it referenced is still reachable from branches, `git fsck` will not report any unreachable objects.
+- **Pruned or GC'd objects:** If Git's garbage collection has run (`git gc --prune=now` or `git prune`), unreachable objects are permanently removed and cannot be recovered via `fsck`.
+- **Remote-only tags:** Tags deleted on a remote repository cannot be recovered from the remote server; they must be restored locally and pushed again.
+
+
 ### Deleted Patch
 
 If someone has sent you a pull request on GitHub, but then deleted their original fork, you will be unable to clone their repository or to use `git am` as the [.diff, .patch](https://github.com/blog/967-github-secrets) URLs become unavailable. But you can checkout the PR itself using [GitHub's special refs](https://gist.github.com/piscisaureus/3342247). To fetch the content of PR#1 into a new branch called pr_1:
