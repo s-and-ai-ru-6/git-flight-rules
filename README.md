@@ -1621,6 +1621,45 @@ To stash multiple files from your working directory
 $ git stash push working-directory-path/filename1.ext working-directory-path/filename2.ext
 ```
 
+**Prerequisites:**
+
+- **Git Version:** Requires Git 2.13 or newer (supports pathspec with `git stash push`).
+- **Repository state:** Must be inside an initialized Git repository with at least one commit (`HEAD` must point to a valid commit).
+- **Working tree:** Target files must exist and contain local modifications (staged or unstaged) compared to `HEAD`.
+- **Untracked files:** Untracked files require the `-u` or `--include-untracked` flag in addition to the path.
+
+**Example Scenario & State Transition:**
+
+Suppose `main` is at commit `C`, `topic` is at commit `B`, and both `notes.txt` and `todo.txt` have uncommitted changes:
+
+```text
+HEAD -> C (main)
+topic -> B
+
+Working tree:
+  notes.txt (modified)
+  todo.txt (modified)
+```
+
+Running:
+
+```sh
+$ git stash push notes.txt
+```
+
+Stashes only `notes.txt`, reverting its working-tree state to commit `C`, while leaving `todo.txt` modified and keeping branch references intact:
+
+```text
+HEAD -> C (main)       (unchanged)
+topic -> B             (unchanged)
+refs/stash             (new stash entry created for notes.txt)
+
+Working tree:
+  notes.txt            (clean, matches commit C)
+  todo.txt (modified)  (untouched, still modified)
+```
+
+
 <a name="stash-msg"></a>
 ### Stash with message
 

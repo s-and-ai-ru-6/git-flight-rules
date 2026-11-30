@@ -1,0 +1,40 @@
+{
+  "commits": {
+    "A": "535a772816b937a47ed6e7b42e2bd559646351f3",
+    "B": "b12bf2846a85c60f79a3f0d1e45ec691a7e32ac8",
+    "C": "34f1d89566a4a0d264afa792270664b3a23cfdd8"
+  },
+  "stash_ref": "54d9e7d95703275745947c27a2c04e5abeddc0c2",
+  "expected": {
+    "head": "34f1d89566a4a0d264afa792270664b3a23cfdd8",
+    "branch": "main",
+    "topic": "b12bf2846a85c60f79a3f0d1e45ec691a7e32ac8",
+    "notes_content": "alpha\nbeta\n",
+    "todo_content": "one\ntwo\n",
+    "notes_clean": true,
+    "todo_modified": true,
+    "stash_has_notes": true
+  },
+  "actual": {
+    "head": "34f1d89566a4a0d264afa792270664b3a23cfdd8",
+    "branch": "main",
+    "topic": "b12bf2846a85c60f79a3f0d1e45ec691a7e32ac8",
+    "notes_content": "alpha\nbeta\n",
+    "todo_content": "one\ntwo\n",
+    "notes_clean": true,
+    "todo_modified": true,
+    "stash_has_notes": true
+  },
+  "checks": {
+    "head": true,
+    "branch": true,
+    "topic": true,
+    "notes_content": true,
+    "todo_content": true,
+    "notes_clean": true,
+    "todo_modified": true,
+    "stash_has_notes": true
+  },
+  "git_version": "git version 2.54.0 (Apple Git-157)",
+  "python_version": "3.15.2"
+}
