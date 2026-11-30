@@ -1465,6 +1465,14 @@ If everything is successful, you should see something like this:
 (main)$ git merge --no-ff --no-commit my-branch
 ```
 
+To test and verify this safe merging strategy in an isolated temporary repository, run the automated guide check from the repository root:
+
+```sh
+$ python3 work/R12-T038/check.py
+```
+
+The check confirms that `--no-commit` stages incoming changes and creates `MERGE_HEAD` without committing prematurely, asserts that deliberately omitting the decisive merge command fails to produce the merge state, and verifies that completing the commit creates a true merge commit with both parents recorded.
+
 #### I need to merge a branch into a single commit
 
 ```sh

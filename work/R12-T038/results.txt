@@ -1,0 +1,3 @@
+PASS: decisive command (git merge --no-ff --no-commit) staged incoming topic changes and recorded MERGE_HEAD
+PASS: committing created merge commit with two parents (C and D); worktree and index are clean
+PASS: deliberately omitting the decisive merge command failed to establish the merge state or commit
