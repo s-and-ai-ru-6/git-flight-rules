@@ -1,0 +1,3 @@
+PASS: unquoted path with spaces failed with pathspec error as expected
+PASS: quoted path with -- successfully initialized submodule at 'sample data' and preserved 'release notes.txt'
+PASS: pathspec disambiguation with -- resolved filename vs revision ambiguity; topic ref stayed fixed at B

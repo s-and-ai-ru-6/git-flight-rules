@@ -1751,6 +1751,26 @@ If already cloned:
 $ git submodule update --init --recursive
 ```
 
+#### Handling paths with spaces and `--` disambiguation
+
+When updating submodules or managing files inside paths containing spaces (for example, a submodule directory named `sample data` or a file named `release notes.txt`), quote the path and use `--` to prevent the shell from splitting the arguments and Git from confusing paths with revisions or options:
+
+```sh
+# Without quotes, the shell splits "sample data" into separate pathspecs:
+$ git submodule update --init --recursive sample data
+# error: pathspec 'sample' did not match any file(s) known to git
+# error: pathspec 'data' did not match any file(s) known to git
+
+# Quote the path and use -- to pass the directory properly:
+$ git submodule update --init --recursive -- "sample data"
+
+# Inside the submodule, quote filenames containing spaces and use -- to avoid revision vs path ambiguity:
+$ cd "sample data"
+$ git checkout -- "release notes.txt"
+```
+
+Using `--` ensures that Git treats `"sample data"` or `"release notes.txt"` strictly as a pathspec even if a branch, tag, or revision with a similar name exists.
+
 <a name="delete-submodule"></a>
 ### Remove a submodule
 
