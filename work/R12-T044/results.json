@@ -1,0 +1,39 @@
+{
+  "commits": {
+    "A": "beceb7326273b9d9c1d58661bb3b95e2d4065cc6",
+    "B": "eeed913ed4f5a5eee0944d4a4fba9f27fe005345",
+    "C": "da7d4ee24b20cf369da236554e98018e72161507",
+    "D": "45a383019d7d6c9a772626db70cde49ad49e5b14",
+    "E": "7f9615d87e7de5407b1ed86863ae297ecd6cd3cc"
+  },
+  "deleting_commit": "45a383019d7d6c9a772626db70cde49ad49e5b14",
+  "expected": {
+    "head": "7f9615d87e7de5407b1ed86863ae297ecd6cd3cc",
+    "branch": "topic",
+    "topic": "7f9615d87e7de5407b1ed86863ae297ecd6cd3cc",
+    "main": "da7d4ee24b20cf369da236554e98018e72161507",
+    "origin_main": "da7d4ee24b20cf369da236554e98018e72161507",
+    "notes_content": "alpha\nbeta\n",
+    "clean_worktree": true
+  },
+  "actual": {
+    "head": "7f9615d87e7de5407b1ed86863ae297ecd6cd3cc",
+    "branch": "topic",
+    "topic": "7f9615d87e7de5407b1ed86863ae297ecd6cd3cc",
+    "main": "da7d4ee24b20cf369da236554e98018e72161507",
+    "origin_main": "da7d4ee24b20cf369da236554e98018e72161507",
+    "notes_content": "alpha\nbeta\n",
+    "clean_worktree": true
+  },
+  "checks": {
+    "head": true,
+    "branch": true,
+    "topic": true,
+    "main": true,
+    "origin_main": true,
+    "notes_content": true,
+    "clean_worktree": true
+  },
+  "git_version": "git version 2.54.0 (Apple Git-157)",
+  "python_version": "3.15.2"
+}

@@ -1781,9 +1781,64 @@ $ git rev-list -n 1 HEAD -- filename
 
 Then checkout that file:
 
+```sh
+$ git checkout deletingcommitid^ -- filename
 ```
-git checkout deletingcommitid^ -- filename
+
+**Branch and Remote Semantics:**
+
+When executing this operation, the changes apply **strictly to the currently checked-out branch and working copy**:
+
+- **HEAD Resolution:** `git rev-list -n 1 HEAD -- filename` searches commit history reachable from the current `HEAD`. If you are on branch `topic`, it searches `topic`'s ancestry, not `main`.
+- **Working Tree & Index:** `git checkout deletingcommitid^ -- filename` extracts the file into the working tree and stages it in the index of the current branch (`topic`).
+- **Unrelated Branches:** Other branches (such as the default branch `main`) remain completely unaffected.
+- **Remote References:** Remote-tracking branches (e.g. `origin/main`, `origin/topic`) and remote repositories remain unchanged until the restored file is committed and explicitly pushed.
+
+**Example Scenario & State Transition:**
+
+Suppose `main` is at commit `C`, and on branch `topic` the file `notes.txt` was removed in commit `D`:
+
+```text
+Local Refs:
+  HEAD -> topic (at commit D where notes.txt was deleted)
+  main -> C
+
+Remote Refs (origin):
+  origin/main -> C
+  origin/topic -> D
 ```
+
+Running:
+
+```sh
+$ deletingcommitid=$(git rev-list -n 1 HEAD -- notes.txt)
+$ git checkout "$deletingcommitid^" -- notes.txt
+```
+
+Results in:
+
+```text
+Local Refs:
+  HEAD -> topic (commit D, unchanged)
+  main -> C (unchanged)
+
+Index (topic):
+  notes.txt (staged)
+
+Working tree (topic):
+  notes.txt (restored with contents prior to commit D)
+
+Remote Refs (origin):
+  origin/main -> C (unchanged)
+  origin/topic -> D (unchanged)
+```
+
+You can then commit the restored file onto `topic`:
+
+```sh
+$ git commit -m "Restore notes.txt"
+```
+
 
 ### Delete tag
 
