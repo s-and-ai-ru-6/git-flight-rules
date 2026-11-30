@@ -867,6 +867,17 @@ Alternatively, to discard multiple files in your working copy, list them all.
 $ git checkout myFirstFile mySecondFile
 ```
 
+#### Worked exercise: Predict, execute, and verify
+
+1. **Setup:** On `main` with `notes.txt` (`alpha\nbeta\n`) and `todo.txt` (`one\n`) committed, modify both files in the working tree without staging them (`git status --short` shows ` M notes.txt` and ` M todo.txt`).
+2. **Predict:** Running `git checkout notes.txt` copies the indexed blob for `notes.txt` back into the working tree while leaving `HEAD`, the index, and unstaged edits in `todo.txt` untouched.
+3. **Execute:**
+   ```sh
+   git checkout notes.txt
+   git status --short
+   ```
+4. **Result & explanation:** `notes.txt` returns to its indexed blob (`alpha\nbeta\n`), `HEAD` remains at the same commit, and `git status --short` reports only ` M todo.txt`.
+
 ### I want to discard only my unstaged local changes
 
 When you want to get rid of all of your unstaged local uncommitted changes
