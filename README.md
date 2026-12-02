@@ -1482,6 +1482,22 @@ Sometimes you have several work in progress commits that you want to combine bef
 
 This will do an interactive rebase that lists only the commits that you haven't already pushed, so it will be safe to reorder/fix/squash anything in the list.
 
+If you want every unpushed commit folded into one and don't need to choose commit by commit, `git reset --soft @{u}` reaches the same tree without the todo list:
+
+```sh
+(main)$ git reset --soft @{u}
+(main)$ git commit -m "Combine unpushed work"
+```
+
+| | `git rebase -i @{u}` | `git reset --soft @{u}` then `git commit` |
+|---|---|---|
+| Worktree must be clean | Yes, it refuses to start with unstaged edits | No, unstaged edits stay in the worktree |
+| State before the new commit | Nothing is left staged when the rebase finishes | `HEAD` is at `@{u}` and every unpushed change is staged |
+| Commit messages | `squash` keeps the original messages and joins them | The old messages are dropped and you write a new one |
+| Result | One commit on top of `@{u}`, same tree as the old tip | One commit on top of `@{u}`, same tree as the old tip |
+
+For example, with `main` at A-B-C and `origin/main` at A, both leave a single commit whose parent is A and whose tree matches C. Between the reset and the commit, `git diff --cached --name-only` lists every file the unpushed commits touched. Neither command changes the remote.
+
 #### I need to abort the merge
 
 Sometimes the merge can produce problems in certain files, in those cases we can use the option `abort` to abort the current conflict resolution process, and try to reconstruct the pre-merge state.

@@ -1,0 +1,262 @@
+{
+  "task": "R12-T056",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.10.16",
+    "os": "Darwin 27.2.0"
+  },
+  "inputs": {
+    "fixture": "main: A creates notes.txt 'alpha\\n'; B appends 'beta\\n'; C adds todo.txt 'one\\n'; topic at B; bare origin (file://) with main at A",
+    "author": "Course Student <student@example.invalid>",
+    "workflow_1": [
+      "git rebase -i @{u}  (todo: pick B, squash C)"
+    ],
+    "workflow_2": [
+      "git reset --soft @{u}",
+      "git commit -m 'Combine unpushed work'"
+    ]
+  },
+  "fixture_ids": {
+    "A": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+    "B": "2b212ddffbaf4ef384933497fb97c499537f2090",
+    "C": "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+    "C_tree": "70d571a7a75867c09d38254b1252d5e2402adaa6"
+  },
+  "dirty_rebase": {
+    "returncode": 1,
+    "stderr": "error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
+  },
+  "results": {
+    "rebase_commit": "0d553092715f697a88e24902d25fb7072ddb95bd",
+    "rebase_message": "B: append beta to notes.txt\n\nC: add todo.txt",
+    "reset_commit": "e00d5f8e2f6e180ab56a02d9c004b0a66f87c391",
+    "reset_message": "Combine unpushed work",
+    "final_tree": "70d571a7a75867c09d38254b1252d5e2402adaa6"
+  },
+  "checks": [
+    {
+      "check": "both workflows start from identical fixtures",
+      "expected": {
+        "A": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+        "B": "2b212ddffbaf4ef384933497fb97c499537f2090",
+        "C": "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+        "C_tree": "70d571a7a75867c09d38254b1252d5e2402adaa6"
+      },
+      "actual": {
+        "A": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+        "B": "2b212ddffbaf4ef384933497fb97c499537f2090",
+        "C": "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+        "C_tree": "70d571a7a75867c09d38254b1252d5e2402adaa6"
+      },
+      "passed": true
+    },
+    {
+      "check": "@{u} is commit A before either command",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "unpushed commits are B and C",
+      "expected": [
+        "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+        "2b212ddffbaf4ef384933497fb97c499537f2090"
+      ],
+      "actual": [
+        "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+        "2b212ddffbaf4ef384933497fb97c499537f2090"
+      ],
+      "passed": true
+    },
+    {
+      "check": "rebase: new commit's parent is @{u} (A)",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "rebase: one commit left above @{u}",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "check": "rebase: tree equals the old tip C",
+      "expected": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "passed": true
+    },
+    {
+      "check": "rebase: squash keeps both original messages",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "rebase: nothing left staged or modified",
+      "expected": "",
+      "actual": "",
+      "passed": true
+    },
+    {
+      "check": "rebase: remote main still at A",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "reset: HEAD moves straight to @{u} (A)",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "reset: index already holds C's tree",
+      "expected": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "passed": true
+    },
+    {
+      "check": "reset: every unpushed change is staged",
+      "expected": [
+        "notes.txt",
+        "todo.txt"
+      ],
+      "actual": [
+        "notes.txt",
+        "todo.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "reset: status shows staged edits before the commit",
+      "expected": [
+        "M  notes.txt",
+        "A  todo.txt"
+      ],
+      "actual": [
+        "M  notes.txt",
+        "A  todo.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "reset: new commit's parent is @{u} (A)",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "reset: one commit left above @{u}",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "check": "reset: tree equals the old tip C",
+      "expected": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "passed": true
+    },
+    {
+      "check": "reset: old messages are gone, only the new one",
+      "expected": "Combine unpushed work",
+      "actual": "Combine unpushed work",
+      "passed": true
+    },
+    {
+      "check": "reset: nothing left staged or modified",
+      "expected": "",
+      "actual": "",
+      "passed": true
+    },
+    {
+      "check": "reset: remote main still at A",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "same final tree from both workflows",
+      "expected": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "passed": true
+    },
+    {
+      "check": "different commit IDs (messages differ)",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "dirty worktree: rebase -i refuses (non-zero exit)",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "dirty worktree: rebase leaves HEAD at C",
+      "expected": "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+      "actual": "a5a9d5b9ec3cfe9ae883f7c87c0ed04142fc74f9",
+      "passed": true
+    },
+    {
+      "check": "dirty worktree: rebase leaves the edit unstaged",
+      "expected": [
+        " M notes.txt"
+      ],
+      "actual": [
+        " M notes.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "dirty worktree: reset --soft still moves HEAD to A",
+      "expected": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "actual": "53d1d834010b45eb7a5d86577e1b90ba60cdcd49",
+      "passed": true
+    },
+    {
+      "check": "dirty worktree: reset --soft keeps the edit in the worktree",
+      "expected": "alpha\nbeta\nlocal edit\n",
+      "actual": "alpha\nbeta\nlocal edit\n",
+      "passed": true
+    },
+    {
+      "check": "README: anchor kept above heading",
+      "expected": "<a name=\"rebase-unpushed-commits\"></a>",
+      "actual": "<a name=\"rebase-unpushed-commits\"></a>",
+      "passed": true
+    },
+    {
+      "check": "README: TOC still links the section",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: code fences balanced in section",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "README: guide command still present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: comparison table present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: every table row has the same column count",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    }
+  ]
+}
