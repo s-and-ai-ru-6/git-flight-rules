@@ -1492,6 +1492,24 @@ Sometimes the merge can produce problems in certain files, in those cases we can
 
 This command is available since Git version >= 1.7.4
 
+#### Prerequisites and minimal setup
+
+- **Current branch:** Checked out on your feature branch (`my-branch`), not `main` (`git branch --show-current`).
+- **Repository state:** Clean working tree (`git status --short` empty) with no in-progress rebase, merge, or cherry-pick, and `main` reachable as an ancestor.
+- **Staged changes (after `git reset --soft main`):** All commits since `main` are moved into the index (`git diff --cached --name-only`) ready for a single commit.
+- **Required config:** Local `user.name` and `user.email` configured in the repository.
+
+```sh
+# Minimal setup and verification
+git config --local user.name "Course Student"
+git config --local user.email "student@example.invalid"
+git checkout -b my-branch main
+# ... create feature commits ...
+git status --short # must be empty before resetting
+git reset --soft main
+git commit -am "New awesome feature"
+```
+
 ### I need to update the parent commit of my branch
 
 Say I have a main branch, a feature-1 branch branched from main, and a feature-2 branch branched off of feature-1. If I make a commit to feature-1, then the parent commit of feature-2 is no longer accurate (it should be the head of feature-1, since we branched off of it). We can fix this with `git rebase --onto`.

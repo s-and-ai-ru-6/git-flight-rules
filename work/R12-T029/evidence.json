@@ -1,0 +1,50 @@
+{
+  "task": "R12-T029",
+  "tool_versions": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python3": "Python 3.14.7"
+  },
+  "inputs": {
+    "author": "Course Student <student@example.invalid>",
+    "commits": {
+      "A": "73d6f7c8149b0a93028c81f0a71d1dafd2fb713c",
+      "B": "a5498a391019fa0a63eccf43848fd14610a6c067",
+      "C": "a8182ff28da40a616fdbf5536d9d9bcae33f0295"
+    },
+    "commits_ahead_before": 2
+  },
+  "expected_vs_actual": {
+    "prerequisites_verified": {
+      "expected": {
+        "branch": "my-branch",
+        "clean": true
+      },
+      "actual": {
+        "branch": "my-branch",
+        "clean": true
+      },
+      "pass": true
+    },
+    "soft_reset_staged_files": {
+      "expected": [
+        "feat1.txt",
+        "feat2.txt"
+      ],
+      "actual": [
+        "feat1.txt",
+        "feat2.txt"
+      ],
+      "pass": true
+    },
+    "combined_commits_count_ahead_of_main": {
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    "combined_commit_parent_is_main": {
+      "expected": "a8182ff28da40a616fdbf5536d9d9bcae33f0295",
+      "actual": "a8182ff28da40a616fdbf5536d9d9bcae33f0295",
+      "pass": true
+    }
+  }
+}
