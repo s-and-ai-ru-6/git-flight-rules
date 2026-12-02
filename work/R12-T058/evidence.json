@@ -1,0 +1,303 @@
+{
+  "task": "R12-T058",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.10.16",
+    "os": "Darwin 27.2.0"
+  },
+  "inputs": {
+    "fixture": "main: A creates notes.txt 'alpha\\n'; B appends 'beta\\n'; C adds todo.txt 'one\\n'; topic at B; main and topic pushed to a bare file:// origin",
+    "author": "Course Student <student@example.invalid>",
+    "mistake": "(topic)$ git pull --no-rebase origin main",
+    "guide_commands": [
+      "git reflog",
+      "git reset --hard <sha of the entry before the pull>"
+    ],
+    "guide_test": "tests/guides/pull_wrong_branch.py"
+  },
+  "runs": {
+    "as_written": {
+      "omit_reset": false,
+      "pull_branch": "main",
+      "ids": {
+        "A": "1ca4ff2ca3e888e0b01133b08324ccf770f1fd0d",
+        "B": "c551b310387bfe672c8928412eaca49a00f89550",
+        "C": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+        "B_tree": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b"
+      },
+      "reflog_target": "c551b310387bfe672c8928412eaca49a00f89550",
+      "newest_reflog": "reset: moving to c551b310387bfe672c8928412eaca49a00f89550",
+      "facts": [
+        {
+          "fact": "the wrong pull moved topic to main's tip (C)",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "reflog entry before the pull is B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "c551b310387bfe672c8928412eaca49a00f89550",
+          "passed": true
+        },
+        {
+          "fact": "HEAD is back at B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "c551b310387bfe672c8928412eaca49a00f89550",
+          "passed": true
+        },
+        {
+          "fact": "refs/heads/topic is back at B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "c551b310387bfe672c8928412eaca49a00f89550",
+          "passed": true
+        },
+        {
+          "fact": "index matches B's tree",
+          "expected": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b",
+          "actual": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b",
+          "passed": true
+        },
+        {
+          "fact": "todo.txt (from C) is gone from the worktree",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "fact": "git status is clean",
+          "expected": "",
+          "actual": "",
+          "passed": true
+        },
+        {
+          "fact": "main still at C",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "origin/main still at C",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "newest reflog entry is the reset",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "exit_status": 0
+    },
+    "omit_reset": {
+      "omit_reset": true,
+      "pull_branch": "main",
+      "ids": {
+        "A": "1ca4ff2ca3e888e0b01133b08324ccf770f1fd0d",
+        "B": "c551b310387bfe672c8928412eaca49a00f89550",
+        "C": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+        "B_tree": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b"
+      },
+      "reflog_target": "c551b310387bfe672c8928412eaca49a00f89550",
+      "newest_reflog": "pull -q --no-rebase origin main: Fast-forward",
+      "facts": [
+        {
+          "fact": "the wrong pull moved topic to main's tip (C)",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "reflog entry before the pull is B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "c551b310387bfe672c8928412eaca49a00f89550",
+          "passed": true
+        },
+        {
+          "fact": "HEAD is back at B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": false
+        },
+        {
+          "fact": "refs/heads/topic is back at B",
+          "expected": "c551b310387bfe672c8928412eaca49a00f89550",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": false
+        },
+        {
+          "fact": "index matches B's tree",
+          "expected": "f85b72cccab2aab0cfca333f78ab1ff302be5f7b",
+          "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+          "passed": false
+        },
+        {
+          "fact": "todo.txt (from C) is gone from the worktree",
+          "expected": false,
+          "actual": true,
+          "passed": false
+        },
+        {
+          "fact": "git status is clean",
+          "expected": "",
+          "actual": "",
+          "passed": true
+        },
+        {
+          "fact": "main still at C",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "origin/main still at C",
+          "expected": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "actual": "9a6df1eead56dbbcc3a5dcafe2462bb5b9cbe711",
+          "passed": true
+        },
+        {
+          "fact": "newest reflog entry is the reset",
+          "expected": true,
+          "actual": false,
+          "passed": false
+        }
+      ],
+      "exit_status": 1
+    },
+    "git_failure": {
+      "omit_reset": false,
+      "pull_branch": "no-such-branch",
+      "git_error": {
+        "cmd": [
+          "git",
+          "pull",
+          "-q",
+          "--no-rebase",
+          "origin",
+          "no-such-branch"
+        ],
+        "returncode": 1,
+        "stderr": "fatal: couldn't find remote ref no-such-branch"
+      },
+      "exit_status": 2
+    }
+  },
+  "checks": [
+    {
+      "check": "guide test file exists",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "as written: exits 0",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "as written: asserts at least three state facts",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "as written: every fact passes",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "as written: temp directory removed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "omit reset: exits 1",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "check": "omit reset: HEAD/ref/index/worktree/reflog facts fail",
+      "expected": [
+        "HEAD is back at B",
+        "index matches B's tree",
+        "newest reflog entry is the reset",
+        "refs/heads/topic is back at B",
+        "todo.txt (from C) is gone from the worktree"
+      ],
+      "actual": [
+        "HEAD is back at B",
+        "index matches B's tree",
+        "newest reflog entry is the reset",
+        "refs/heads/topic is back at B",
+        "todo.txt (from C) is gone from the worktree"
+      ],
+      "passed": true
+    },
+    {
+      "check": "omit reset: temp directory removed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "git failure: exits 2",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "check": "git failure: failing command is recorded",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "git failure: temp directory removed",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: anchor kept above heading",
+      "expected": "<a name=\"pull-wrong-branch\"></a>",
+      "actual": "<a name=\"pull-wrong-branch\"></a>",
+      "passed": true
+    },
+    {
+      "check": "README: TOC still links the section",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: code fences balanced in section",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "README: guide commands unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: links the guide test",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: shows how to run it",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ]
+}

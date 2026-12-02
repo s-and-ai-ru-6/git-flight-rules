@@ -930,6 +930,14 @@ $ git reset --hard c5bc55a
 
 Done.
 
+These steps are covered by [tests/guides/pull_wrong_branch.py](tests/guides/pull_wrong_branch.py). The test builds a throwaway repository, pulls `main` into `topic` by mistake, takes the commit just before the pull from `git reflog`, runs `git reset --hard` on it and then checks `HEAD`, the branch, the index and the working tree. It only needs Git and Python 3 and doesn't touch your own repositories or global Git config:
+
+```sh
+$ python3 tests/guides/pull_wrong_branch.py
+```
+
+Add `--omit-reset` to watch the test fail when the reset step is left out.
+
 <a name="discard-local-commits"></a>
 ### I want to discard local commits so my branch is the same as one on the server
 
