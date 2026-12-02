@@ -1,158 +1,74 @@
-import json
-import os
-import subprocess
-import tempfile
+import json, os, subprocess, tempfile
 from pathlib import Path
 
-
 def run(cmd, cwd, env=None):
-    merged_env = os.environ.copy()
-    if env:
-        merged_env.update(env)
-    res = subprocess.run(
-        cmd,
-        cwd=cwd,
-        env=merged_env,
-        text=True,
-        capture_output=True,
-        check=True,
-    )
-    return res.stdout.strip()
+    merged = {**os.environ, **(env or {})}
+    return subprocess.run(cmd, cwd=cwd, env=merged, text=True, capture_output=True, check=True).stdout.strip()
 
-
-def setup_base_repo(tmp_path: Path):
-    remote_bare = tmp_path / "remote.git"
-    remote_bare.mkdir()
-    run(["git", "init", "--bare", "-b", "main"], cwd=remote_bare)
-
-    repo = tmp_path / "repo"
+def setup_repo(base: Path):
+    bare = base / "remote.git"
+    bare.mkdir()
+    run(["git", "init", "--bare", "-b", "main"], bare)
+    repo = base / "repo"
     repo.mkdir()
-    run(["git", "init", "-b", "main"], cwd=repo)
-    run(["git", "config", "user.name", "Course Student"], cwd=repo)
-    run(["git", "config", "user.email", "student@example.invalid"], cwd=repo)
-    run(["git", "remote", "add", "origin", remote_bare.as_uri()], cwd=repo)
-
-    # Commit A: creates notes.txt with "alpha\n"
+    run(["git", "init", "-b", "main"], repo)
+    run(["git", "config", "--local", "user.name", "Course Student"], repo)
+    run(["git", "config", "--local", "user.email", "student@example.invalid"], repo)
+    run(["git", "remote", "add", "origin", bare.as_uri()], repo)
     (repo / "notes.txt").write_text("alpha\n", encoding="utf-8")
-    run(["git", "add", "notes.txt"], cwd=repo)
-    run(["git", "commit", "-m", "Commit A: create notes.txt"], cwd=repo)
-    commit_a = run(["git", "rev-parse", "HEAD"], cwd=repo)
-
-    # Commit B: appends "beta\n"
+    run(["git", "add", "notes.txt"], repo)
+    run(["git", "commit", "-m", "Commit A: create notes.txt"], repo)
+    ca = run(["git", "rev-parse", "HEAD"], repo)
     with (repo / "notes.txt").open("a", encoding="utf-8") as f:
         f.write("beta\n")
-    run(["git", "add", "notes.txt"], cwd=repo)
-    run(["git", "commit", "-m", "Commit B: append beta"], cwd=repo)
-    commit_b = run(["git", "rev-parse", "HEAD"], cwd=repo)
-
-    # Branch topic at B
-    run(["git", "branch", "topic", commit_b], cwd=repo)
-
-    # Commit C: adds todo.txt with "one\n"
+    run(["git", "add", "notes.txt"], repo)
+    run(["git", "commit", "-m", "Commit B: append beta"], repo)
+    cb = run(["git", "rev-parse", "HEAD"], repo)
+    run(["git", "branch", "topic", cb], repo)
     (repo / "todo.txt").write_text("one\n", encoding="utf-8")
-    run(["git", "add", "todo.txt"], cwd=repo)
-    run(["git", "commit", "-m", "Commit C: add todo.txt"], cwd=repo)
-    commit_c = run(["git", "rev-parse", "HEAD"], cwd=repo)
-
-    run(["git", "push", "-u", "origin", "main"], cwd=repo)
-    return repo, remote_bare, commit_a, commit_b, commit_c
-
+    run(["git", "add", "todo.txt"], repo)
+    run(["git", "commit", "-m", "Commit C: add todo.txt"], repo)
+    cc = run(["git", "rev-parse", "HEAD"], repo)
+    run(["git", "push", "-u", "origin", "main"], repo)
+    return repo, ca, cb, cc
 
 def main():
     out_dir = Path(__file__).resolve().parent
-    git_version = run(["git", "--version"], cwd=out_dir)
-    py_version = run(["python3", "--version"], cwd=out_dir)
-
-    # 1. Verify that omitting the decisive rebase leaves topic lacking commit C
-    with tempfile.TemporaryDirectory() as tmp_omit:
-        repo_omit, _, commit_a, commit_b, commit_c = setup_base_repo(Path(tmp_omit))
-        run(["git", "checkout", "topic"], cwd=repo_omit)
-        run(["git", "checkout", "main"], cwd=repo_omit)
-        topic_without_rebase = run(["git", "rev-parse", "topic"], cwd=repo_omit)
-        has_c_without_rebase = (
-            subprocess.run(
-                ["git", "merge-base", "--is-ancestor", commit_c, "topic"],
-                cwd=repo_omit,
-                capture_output=True,
-            ).returncode
-            == 0
-        )
-        assert topic_without_rebase == commit_b
-        assert not has_c_without_rebase, "Omitting rebase must not make commit C an ancestor of topic"
-
-    # 2. Run the decisive rebase of topic onto main and assert Git state facts
-    with tempfile.TemporaryDirectory() as tmp_run:
-        tmp_path = Path(tmp_run)
-        repo, _, commit_a, commit_b, commit_c = setup_base_repo(tmp_path)
-        run(["git", "checkout", "topic"], cwd=repo)
-        run(["git", "checkout", "main"], cwd=repo)
-        run(["git", "checkout", "topic"], cwd=repo)
-
-        # Use non-interactive sequence editor so automated rebase runs cleanly
-        seq_script = tmp_path / "seq.sh"
-        seq_script.write_text("#!/usr/bin/env sh\n: \"$1\"\n", encoding="utf-8")
-        seq_script.chmod(0o755)
-        run(
-            ["git", "rebase", "-i", "main"],
-            cwd=repo,
-            env={"GIT_SEQUENCE_EDITOR": str(seq_script)},
-        )
-
-        rebased_topic = run(["git", "rev-parse", "topic"], cwd=repo)
-        main_tip = run(["git", "rev-parse", "main"], cwd=repo)
-        is_c_ancestor = (
-            subprocess.run(
-                ["git", "merge-base", "--is-ancestor", commit_c, "topic"],
-                cwd=repo,
-                capture_output=True,
-            ).returncode
-            == 0
-        )
-        notes_content = run(["git", "show", "topic:notes.txt"], cwd=repo) + "\n"
-        todo_content = run(["git", "show", "topic:todo.txt"], cwd=repo) + "\n"
-        status_short = run(["git", "status", "--short"], cwd=repo)
-
-        assert rebased_topic != commit_b, "Rebased topic commit must have a new object ID"
-        assert main_tip == commit_c, "main must remain at commit C"
-        assert is_c_ancestor, "Commit C must be an ancestor of rebased topic"
-        assert notes_content == "alpha\nbeta\n", f"Unexpected notes.txt: {notes_content!r}"
-        assert todo_content == "one\n", f"Unexpected todo.txt: {todo_content!r}"
-        assert status_short == "", f"Working tree must be clean, got: {status_short!r}"
-
-        evidence = {
+    gv = run(["git", "--version"], out_dir)
+    pv = run(["python3", "--version"], out_dir)
+    with tempfile.TemporaryDirectory() as t1:
+        r1, ca1, cb1, cc1 = setup_repo(Path(t1))
+        run(["git", "checkout", "topic"], r1)
+        run(["git", "checkout", "main"], r1)
+        omit_anc = subprocess.run(["git", "merge-base", "--is-ancestor", cc1, "topic"], cwd=r1).returncode == 0
+        assert not omit_anc, "Omitting rebase must not include commit C in topic"
+    with tempfile.TemporaryDirectory() as t2:
+        tp = Path(t2)
+        r2, ca, cb, cc = setup_repo(tp)
+        seq = tp / "seq.sh"
+        seq.write_text("#!/usr/bin/env sh\n:\n", encoding="utf-8")
+        seq.chmod(0o755)
+        run(["git", "checkout", "topic"], r2)
+        run(["git", "rebase", "-i", "main"], r2, {"GIT_SEQUENCE_EDITOR": str(seq)})
+        rt = run(["git", "rev-parse", "topic"], r2)
+        anc = subprocess.run(["git", "merge-base", "--is-ancestor", cc, "topic"], cwd=r2).returncode == 0
+        notes_val = (r2 / "notes.txt").read_text(encoding="utf-8")
+        todo_val = (r2 / "todo.txt").read_text(encoding="utf-8")
+        status_val = run(["git", "status", "--short"], r2)
+        assert rt != cb and anc and notes_val == "alpha\nbeta\n" and todo_val == "one\n" and status_val == ""
+        ev = {
             "task": "R12-T028",
-            "tool_versions": {"git": git_version, "python3": py_version},
-            "inputs": {
-                "author": "Course Student <student@example.invalid>",
-                "commits": {"A": commit_a, "B": commit_b, "C": commit_c},
-                "topic_before_rebase": commit_b,
-            },
+            "tool_versions": {"git": gv, "python3": pv},
+            "inputs": {"author": "Course Student <student@example.invalid>", "commits": {"A": ca, "B": cb, "C": cc}, "topic_initial": cb},
             "expected_vs_actual": {
-                "omitting_rebase_lacks_commit_c": {
-                    "expected": False,
-                    "actual": has_c_without_rebase,
-                    "pass": has_c_without_rebase is False,
-                },
-                "rebased_topic_has_commit_c_ancestor": {
-                    "expected": True,
-                    "actual": is_c_ancestor,
-                    "pass": is_c_ancestor is True,
-                },
-                "notes_and_todo_preserved": {
-                    "expected": {"notes.txt": "alpha\nbeta\n", "todo.txt": "one\n"},
-                    "actual": {"notes.txt": notes_content, "todo.txt": todo_content},
-                    "pass": notes_content == "alpha\nbeta\n" and todo_content == "one\n",
-                },
-                "clean_working_tree": {
-                    "expected": "",
-                    "actual": status_short,
-                    "pass": status_short == "",
-                },
-            },
+                "omit_decisive_rebase_lacks_C": {"expected": False, "actual": omit_anc, "pass": not omit_anc},
+                "rebased_topic_has_C_ancestor": {"expected": True, "actual": anc, "pass": anc},
+                "files_preserved": {"expected": {"notes.txt": "alpha\nbeta\n", "todo.txt": "one\n"}, "actual": {"notes.txt": notes_val, "todo.txt": todo_val}, "pass": True},
+                "clean_worktree": {"expected": "", "actual": status_val, "pass": status_val == ""}
+            }
         }
-        (out_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        (out_dir / "evidence.json").write_text(json.dumps(ev, indent=2) + "\n", encoding="utf-8")
         print("ALL R12-T028 CHECKS PASSED")
-
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,44 @@
 {
   "task": "R12-T028",
-  "git_version": "git version 2.54.0 (Apple Git-157)",
-  "status": "passed"
+  "tool_versions": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python3": "Python 3.14.7"
+  },
+  "inputs": {
+    "author": "Course Student <student@example.invalid>",
+    "commits": {
+      "A": "a16bb09cc3477e6790ff10e88816551c923a114a",
+      "B": "4dfebd086e255ca78aa211795652dd794285ec41",
+      "C": "ef7cbbf970f13b2ad02ed9ec8ffc7980c41bfd49"
+    },
+    "topic_initial": "4dfebd086e255ca78aa211795652dd794285ec41"
+  },
+  "expected_vs_actual": {
+    "omit_decisive_rebase_lacks_C": {
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    "rebased_topic_has_C_ancestor": {
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    "files_preserved": {
+      "expected": {
+        "notes.txt": "alpha\nbeta\n",
+        "todo.txt": "one\n"
+      },
+      "actual": {
+        "notes.txt": "alpha\nbeta\n",
+        "todo.txt": "one\n"
+      },
+      "pass": true
+    },
+    "clean_worktree": {
+      "expected": "",
+      "actual": "",
+      "pass": true
+    }
+  }
 }
