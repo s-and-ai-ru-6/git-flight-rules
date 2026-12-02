@@ -1,0 +1,242 @@
+{
+  "task": "R12-T060",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.10.16",
+    "os": "Darwin 27.2.0"
+  },
+  "inputs": {
+    "fixture": "main: A creates notes.txt 'alpha\\n'; B appends 'beta\\n'; C adds todo.txt 'one\\n'; topic at B",
+    "author": "Course Student <student@example.invalid>",
+    "commit_messages": [
+      "A: create notes.txt",
+      "B: append beta to notes.txt",
+      "C: add todo.txt"
+    ]
+  },
+  "fixture_ids": {
+    "A": "1449d6f722517864b8b2e3cdbc01d9de0f124678",
+    "B": "170e9b96c81692bef55adc5f9517c154cb72f774",
+    "C": "531a4161578443546a122c2b66f724a6e85a47a9"
+  },
+  "exercise": [
+    {
+      "command": "git log -S beta --format=%s",
+      "expected": [
+        "B: append beta to notes.txt"
+      ],
+      "actual": [
+        "B: append beta to notes.txt"
+      ]
+    },
+    {
+      "command": "git log -S alpha --format=%s",
+      "expected": [
+        "B: append beta to notes.txt",
+        "A: create notes.txt"
+      ],
+      "actual": [
+        "A: create notes.txt"
+      ]
+    },
+    {
+      "command": "git log -S one --format=%s topic",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "command": "git log -S one --all --source --format=%s %S",
+      "expected": [
+        "C: add todo.txt refs/heads/main"
+      ],
+      "actual": [
+        "C: add todo.txt refs/heads/main"
+      ]
+    }
+  ],
+  "notes_txt_blobs": {
+    "before_B": "4a58007052a65fbc2fc3f910f2855f45a4058e74",
+    "at_B": "fbbee861521bd5355538b096fa3998541cd33909"
+  },
+  "checks": [
+    {
+      "check": "git log -S beta --format=%s",
+      "expected": [
+        "B: append beta to notes.txt"
+      ],
+      "actual": [
+        "B: append beta to notes.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "git log -S alpha --format=%s",
+      "expected": [
+        "B: append beta to notes.txt",
+        "A: create notes.txt"
+      ],
+      "actual": [
+        "A: create notes.txt"
+      ],
+      "passed": false
+    },
+    {
+      "check": "git log -S one --format=%s topic",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "check": "git log -S one --all --source --format=%s %S",
+      "expected": [
+        "C: add todo.txt refs/heads/main"
+      ],
+      "actual": [
+        "C: add todo.txt refs/heads/main"
+      ],
+      "passed": true
+    },
+    {
+      "check": "-S beta finds commit B by ID",
+      "expected": [
+        "170e9b96c81692bef55adc5f9517c154cb72f774"
+      ],
+      "actual": [
+        "170e9b96c81692bef55adc5f9517c154cb72f774"
+      ],
+      "passed": true
+    },
+    {
+      "check": "-S alpha finds commit A by ID",
+      "expected": [
+        "1449d6f722517864b8b2e3cdbc01d9de0f124678"
+      ],
+      "actual": [
+        "1449d6f722517864b8b2e3cdbc01d9de0f124678"
+      ],
+      "passed": true
+    },
+    {
+      "check": "-S one --all finds commit C by ID",
+      "expected": [
+        "531a4161578443546a122c2b66f724a6e85a47a9"
+      ],
+      "actual": [
+        "531a4161578443546a122c2b66f724a6e85a47a9"
+      ],
+      "passed": true
+    },
+    {
+      "check": "B changes exactly one path, notes.txt",
+      "expected": [
+        "notes.txt"
+      ],
+      "actual": [
+        "notes.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "notes.txt blob changes in B",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "'beta' count in notes.txt goes 0 -> 1 in B",
+      "expected": [
+        0,
+        1
+      ],
+      "actual": [
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "check": "'alpha' count in notes.txt stays 1 -> 1 in B",
+      "expected": [
+        1,
+        1
+      ],
+      "actual": [
+        1,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "check": "C is not reachable from topic",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "refs unchanged after the exercise",
+      "expected": [
+        "refs/heads/main 531a4161578443546a122c2b66f724a6e85a47a9",
+        "refs/heads/topic 170e9b96c81692bef55adc5f9517c154cb72f774"
+      ],
+      "actual": [
+        "refs/heads/main 531a4161578443546a122c2b66f724a6e85a47a9",
+        "refs/heads/topic 170e9b96c81692bef55adc5f9517c154cb72f774"
+      ],
+      "passed": true
+    },
+    {
+      "check": "HEAD still on main",
+      "expected": "refs/heads/main",
+      "actual": "refs/heads/main",
+      "passed": true
+    },
+    {
+      "check": "index unchanged",
+      "expected": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "actual": "70d571a7a75867c09d38254b1252d5e2402adaa6",
+      "passed": true
+    },
+    {
+      "check": "worktree clean",
+      "expected": "",
+      "actual": "",
+      "passed": true
+    },
+    {
+      "check": "README: TOC still links the section",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: code fences balanced in section",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "README: guide command still present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: all four exercise commands present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: answers match the generated output",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: next section's anchor intact",
+      "expected": "<a name=\"find-by-committer\"></a>",
+      "actual": "<a name=\"find-by-committer\"></a>",
+      "passed": true
+    }
+  ]
+}

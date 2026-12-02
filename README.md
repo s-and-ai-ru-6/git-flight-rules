@@ -1685,6 +1685,30 @@ Commons parameters:
 
 * `--reverse` prints in reverse order, it means that will show the first commit that made the change.
 
+Exercise: predict, then run. Take a repository where `main` has three commits and `topic` points at the second:
+
+* `A: create notes.txt` creates `notes.txt` containing `alpha`
+* `B: append beta to notes.txt` adds a `beta` line to `notes.txt`
+* `C: add todo.txt` creates `todo.txt` containing `one`
+
+Before running them, write down what each of these prints, and whether any of them moves a branch or changes the index or working tree:
+
+```sh
+(main)$ git log -S beta --format=%s
+(main)$ git log -S alpha --format=%s
+(main)$ git log -S one --format=%s topic
+(main)$ git log -S one --all --source --format='%s %S'
+```
+
+Answers:
+
+1. `B: append beta to notes.txt`. B's version of `notes.txt` contains `beta` once and the version before it contains it zero times. `-S` lists commits where the number of occurrences changes.
+2. `A: create notes.txt`, and not B. B also changed `notes.txt`, but `alpha` appears once before and once after, so the count doesn't change.
+3. Nothing. `one` was added by C, and C isn't reachable from `topic`.
+4. `C: add todo.txt refs/heads/main`. `--all` searches every ref, and `--source` shows that C was reached from `main`.
+
+`git log -S` only reads history. Every ref, the index and the working tree are the same before and after.
+
 <a name="find-by-committer"></a>
 ### I want to find by author/committer
 
