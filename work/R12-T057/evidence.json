@@ -1,0 +1,162 @@
+{
+  "task": "R12-T057",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.10.16",
+    "os": "Darwin 27.2.0"
+  },
+  "inputs": {
+    "fixture": "main: A creates notes.txt 'alpha\\n'; B appends 'beta\\n'; C adds todo.txt 'one\\n'; topic at B; bare origin (file://) with main pushed",
+    "author": "Course Student <student@example.invalid>",
+    "violated_precondition": "git tag topic main (local branch and tag both named topic)",
+    "commands": [
+      "git push origin topic",
+      "git push origin refs/heads/topic",
+      "git push origin refs/tags/topic"
+    ]
+  },
+  "fixture_ids": {
+    "A": "82742408b4d847189b82f2f3f75574f5063d10b8",
+    "B": "93520827aedc1804771febc93d1682a30a9be461",
+    "C": "232994305f1008aa61233421617e6166d7c0916e"
+  },
+  "bad_push": {
+    "command": "git push origin topic",
+    "returncode": 1,
+    "stderr_first_line": "error: src refspec topic matches more than one"
+  },
+  "fixed_push": {
+    "command": "git push origin refs/heads/topic",
+    "returncode": 0
+  },
+  "remote_only_tag_push": {
+    "command": "git push origin topic",
+    "returncode": 0
+  },
+  "checks": [
+    {
+      "check": "precondition violated: refs/heads/topic and refs/tags/topic both exist locally",
+      "expected": [
+        "93520827aedc1804771febc93d1682a30a9be461 refs/heads/topic",
+        "232994305f1008aa61233421617e6166d7c0916e refs/tags/topic"
+      ],
+      "actual": [
+        "93520827aedc1804771febc93d1682a30a9be461 refs/heads/topic",
+        "232994305f1008aa61233421617e6166d7c0916e refs/tags/topic"
+      ],
+      "passed": true
+    },
+    {
+      "check": "bad push: git exits non-zero",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "bad push: remote refs unchanged",
+      "expected": {
+        "refs/heads/main": "232994305f1008aa61233421617e6166d7c0916e"
+      },
+      "actual": {
+        "refs/heads/main": "232994305f1008aa61233421617e6166d7c0916e"
+      },
+      "passed": true
+    },
+    {
+      "check": "bad push: no refs/heads/topic on the remote",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "fixed push: git exits 0",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "fixed push: remote refs/heads/topic is B",
+      "expected": "93520827aedc1804771febc93d1682a30a9be461",
+      "actual": "93520827aedc1804771febc93d1682a30a9be461",
+      "passed": true
+    },
+    {
+      "check": "fixed push: the tag was not pushed",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "check": "fixed push: remote main untouched",
+      "expected": "232994305f1008aa61233421617e6166d7c0916e",
+      "actual": "232994305f1008aa61233421617e6166d7c0916e",
+      "passed": true
+    },
+    {
+      "check": "tag push: git exits 0",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "tag push: remote refs/tags/topic is C",
+      "expected": "232994305f1008aa61233421617e6166d7c0916e",
+      "actual": "232994305f1008aa61233421617e6166d7c0916e",
+      "passed": true
+    },
+    {
+      "check": "tag push: remote branch topic still B",
+      "expected": "93520827aedc1804771febc93d1682a30a9be461",
+      "actual": "93520827aedc1804771febc93d1682a30a9be461",
+      "passed": true
+    },
+    {
+      "check": "remote-only tag: no local tag called topic",
+      "expected": "",
+      "actual": "",
+      "passed": true
+    },
+    {
+      "check": "remote-only tag: plain push exits 0",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "remote-only tag: remote refs/heads/topic is B",
+      "expected": "8904625bff5b85ec7461a1082a40978a2c79bab1",
+      "actual": "8904625bff5b85ec7461a1082a40978a2c79bab1",
+      "passed": true
+    },
+    {
+      "check": "remote-only tag: remote tag left at C",
+      "expected": "86a35e605a18fd66baf7d0227470bcc5a318d5d2",
+      "actual": "86a35e605a18fd66baf7d0227470bcc5a318d5d2",
+      "passed": true
+    },
+    {
+      "check": "README: TOC still links the section",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: code fences balanced in section",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "README: fix command still present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: troubleshooting example present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ]
+}

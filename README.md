@@ -1846,6 +1846,27 @@ If you want to push a tag to a remote repository that has the same name as a bra
 $ git push origin refs/tags/<tag-name>
 ```
 
+A reproducible case: the push fails when your own repository has a branch and a tag with the same name, because `git push origin <name>` can no longer tell which one you mean.
+
+```sh
+(main)$ git branch topic HEAD~1
+(main)$ git tag topic
+(main)$ git push origin topic
+error: src refspec topic matches more than one
+error: failed to push some refs to '<git server>'
+```
+
+* Triggering state: `refs/heads/topic` and `refs/tags/topic` both exist locally (`git show-ref topic` lists both).
+* Error category: an ambiguous refspec. `git push` exits non-zero and nothing on the remote changes. The wording of the first error line depends on your Git version (Git 2.54 says `src refspec`), so go by the exit status and the remote's refs rather than the exact message.
+* Corrected command: give the full ref name. Only the branch is pushed; the tag stays local until you push it the same way.
+
+```sh
+(main)$ git push origin refs/heads/topic
+(main)$ git push origin refs/tags/topic
+```
+
+On Git 2.54, a tag that exists only on the remote does not block `git push origin topic`. The push creates `refs/heads/topic` next to the remote tag.
+
 ## Tracking Files
 
 <a name="change-file-name-capitalization-without-changing-contents"></a>
