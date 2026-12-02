@@ -1,0 +1,217 @@
+{
+  "task": "R12-T059",
+  "tools": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "python": "3.10.16",
+    "os": "Darwin 27.2.0"
+  },
+  "inputs": {
+    "fixture": "main: A creates notes.txt 'alpha\\n'; B appends 'beta\\n'; C adds todo.txt 'one\\n'; topic at B; bare file:// origin with HEAD -> main; origin/HEAD set to topic",
+    "author": "Course Student <student@example.invalid>",
+    "commands": [
+      "git branch -r",
+      "git remote set-head origin --auto",
+      "git remote set-head upstream --auto",
+      "git remote set-head origin main"
+    ]
+  },
+  "fixture_ids": {
+    "B": "484480ce93c0dc3766e3d520d4fc0f4cb0aaa99a",
+    "C": "fd283201e5f4e14748b748345841ed696a856c32"
+  },
+  "auto_output": "'origin/HEAD' has changed from 'topic' and now points to 'main'",
+  "missing_remote": {
+    "command": "git remote set-head upstream --auto",
+    "returncode": 128
+  },
+  "checks": [
+    {
+      "check": "prereq: inside a Git working tree",
+      "expected": "true",
+      "actual": "true",
+      "passed": true
+    },
+    {
+      "check": "prereq: a remote called origin exists",
+      "expected": [
+        "origin"
+      ],
+      "actual": [
+        "origin"
+      ],
+      "passed": true
+    },
+    {
+      "check": "prereq: remote is reachable and its HEAD names main",
+      "expected": "ref: refs/heads/main\tHEAD",
+      "actual": "ref: refs/heads/main\tHEAD",
+      "passed": true
+    },
+    {
+      "check": "prereq: origin/main fetched",
+      "expected": "fd283201e5f4e14748b748345841ed696a856c32",
+      "actual": "fd283201e5f4e14748b748345841ed696a856c32",
+      "passed": true
+    },
+    {
+      "check": "starting state: origin/HEAD points at origin/topic",
+      "expected": "refs/remotes/origin/topic",
+      "actual": "refs/remotes/origin/topic",
+      "passed": true
+    },
+    {
+      "check": "starting state: git branch -r shows it",
+      "expected": "origin/HEAD -> origin/topic",
+      "actual": "origin/HEAD -> origin/topic",
+      "passed": true
+    },
+    {
+      "check": "starting state: one staged and one unstaged change",
+      "expected": [
+        "M  notes.txt",
+        " M todo.txt"
+      ],
+      "actual": [
+        "M  notes.txt",
+        " M todo.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "--auto: origin/HEAD now points at origin/main",
+      "expected": "refs/remotes/origin/main",
+      "actual": "refs/remotes/origin/main",
+      "passed": true
+    },
+    {
+      "check": "--auto: git branch -r shows it",
+      "expected": "origin/HEAD -> origin/main",
+      "actual": "origin/HEAD -> origin/main",
+      "passed": true
+    },
+    {
+      "check": "--auto: current branch unchanged",
+      "expected": "refs/heads/main",
+      "actual": "refs/heads/main",
+      "passed": true
+    },
+    {
+      "check": "--auto: staged and unstaged changes unchanged",
+      "expected": [
+        "M  notes.txt",
+        " M todo.txt"
+      ],
+      "actual": [
+        "M  notes.txt",
+        " M todo.txt"
+      ],
+      "passed": true
+    },
+    {
+      "check": "--auto: staged content unchanged",
+      "expected": "diff --git a/notes.txt b/notes.txt\nindex fbbee86..ee9ab41 100644\n--- a/notes.txt\n+++ b/notes.txt\n@@ -1,2 +1,3 @@\n alpha\n beta\n+staged",
+      "actual": "diff --git a/notes.txt b/notes.txt\nindex fbbee86..ee9ab41 100644\n--- a/notes.txt\n+++ b/notes.txt\n@@ -1,2 +1,3 @@\n alpha\n beta\n+staged",
+      "passed": true
+    },
+    {
+      "check": "--auto: local config unchanged (no config needed)",
+      "expected": [
+        "branch.main.merge=refs/heads/main",
+        "branch.main.remote=origin",
+        "core.bare=false",
+        "core.filemode=true",
+        "core.ignorecase=true",
+        "core.logallrefupdates=true",
+        "core.precomposeunicode=true",
+        "core.repositoryformatversion=0",
+        "remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*",
+        "remote.origin.url=file://<tmp>/server.git"
+      ],
+      "actual": [
+        "branch.main.merge=refs/heads/main",
+        "branch.main.remote=origin",
+        "core.bare=false",
+        "core.filemode=true",
+        "core.ignorecase=true",
+        "core.logallrefupdates=true",
+        "core.precomposeunicode=true",
+        "core.repositoryformatversion=0",
+        "remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*",
+        "remote.origin.url=file://<tmp>/server.git"
+      ],
+      "passed": true
+    },
+    {
+      "check": "no such remote: command fails",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "no such remote: origin/HEAD untouched",
+      "expected": "refs/remotes/origin/main",
+      "actual": "refs/remotes/origin/main",
+      "passed": true
+    },
+    {
+      "check": "remote HEAD is topic: --auto follows it to origin/topic",
+      "expected": "refs/remotes/origin/topic",
+      "actual": "refs/remotes/origin/topic",
+      "passed": true
+    },
+    {
+      "check": "explicit set-head origin main overrides it",
+      "expected": "refs/remotes/origin/main",
+      "actual": "refs/remotes/origin/main",
+      "passed": true
+    },
+    {
+      "check": "temporary global config is still empty",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "your own global Git config is unchanged",
+      "expected": "(digest)",
+      "actual": "(digest)",
+      "passed": true
+    },
+    {
+      "check": "README: anchor kept above heading",
+      "expected": "<a name=\"head-to-track-remote-branch\"></a>",
+      "actual": "<a name=\"head-to-track-remote-branch\"></a>",
+      "passed": true
+    },
+    {
+      "check": "README: TOC still links the section",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: code fences balanced in section",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "check": "README: guide command still present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: precondition checklist present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "check": "README: minimal setup present",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ]
+}

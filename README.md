@@ -1315,6 +1315,36 @@ $ git remote set-head origin --auto
 origin/HEAD set to main
 ```
 
+Newer Git prints `'origin/HEAD' has changed from 'gh-pages' and now points to 'main'` instead; the result is the same.
+
+Before running it, check:
+
+* You are inside the repository and `git remote` lists `origin`. With any other remote name, use that name; a name that doesn't exist makes the command fail without changing anything.
+* `origin` is reachable. `--auto` asks the remote which branch its own `HEAD` points to, which you can see with `git ls-remote --symref origin HEAD`.
+* The remote's `HEAD` already names the branch you want. `--auto` copies the remote's choice. If the remote itself points at the wrong branch, set it by hand with `git remote set-head origin main`.
+* `origin/main` exists locally (run `git fetch origin` first if `git branch -r` doesn't list it).
+
+Nothing else needs preparing. The command only rewrites `refs/remotes/origin/HEAD`: your current branch, staged and unstaged changes, branch upstream settings and Git config stay as they are.
+
+A minimal setup that reproduces the wrong `origin/HEAD`, using a local bare repository as the server:
+
+```sh
+(main)$ git init --bare -b main ../server.git
+(main)$ git remote add origin ../server.git
+(main)$ git push origin main topic
+(main)$ git fetch origin
+(main)$ git remote set-head origin topic
+(main)$ git branch -r
+  origin/HEAD -> origin/topic
+  origin/main
+  origin/topic
+(main)$ git remote set-head origin --auto
+(main)$ git branch -r
+  origin/HEAD -> origin/main
+  origin/main
+  origin/topic
+```
+
 ### I made changes on the wrong branch
 
 You've made uncommitted changes and realise you're on the wrong branch. Stash changes and apply them to the branch you want:
